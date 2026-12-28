@@ -29,12 +29,12 @@ struct MinesweeperRecords {
     try {
       const storage = MinesweeperStorage.getInstance();
       const recordsData: MinesweeperRecordData[] = await storage.getRecords();
-      this.records = recordsData.map((item) => {
+      this.records = recordsData.map((item: MinesweeperRecordData) => {
         const record = new MinesweeperRecord(item.time, item.isWin);
         record.id = item.id;
         record.timestamp = item.timestamp;
         return record;
-      });
+      }).reverse();
       this.updatePlayerLevel();
     } catch (e) {
       console.error('加载扫雷记录失败:', e);
@@ -170,42 +170,45 @@ struct MinesweeperRecords {
           .margin({ left: 20, bottom: 10 })
         
         if (this.records.length > 0) {
-          Scroll() {
-            Column() {
-              ForEach(this.records.slice().reverse(), (record: MinesweeperRecord, index: number) => {
-                Row() {
-                  Text(`${index + 1}`)
-                    .fontSize(16)
-                    .fontColor(this.themeColors.secondaryText)
-                    .width(30)
-                  
-                  Text(`${record.isWin ? '🎉' : '💀'} ${record.time}秒`)
-                    .fontSize(16)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(this.themeColors.primaryText)
-                    .layoutWeight(1)
-                    .textAlign(TextAlign.Start)
-                  
-                  Text(this.formatTime(record.timestamp))
-                    .fontSize(14)
-                    .fontColor(this.themeColors.secondaryText)
+          List() {
+            Repeat(this.records)
+              .each((item: RepeatItem<MinesweeperRecord>) => {
+                ListItem() {
+                  Row() {
+                    Text(`${item.index + 1}`)
+                      .fontSize(16)
+                      .fontColor(this.themeColors.secondaryText)
+                      .width(30)
+
+                    Text(`${item.item.isWin ? '🎉' : '💀'} ${item.item.time}秒`)
+                      .fontSize(16)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(this.themeColors.primaryText)
+                      .layoutWeight(1)
+                      .textAlign(TextAlign.Start)
+
+                    Text(this.formatTime(item.item.timestamp))
+                      .fontSize(14)
+                      .fontColor(this.themeColors.secondaryText)
+                  }
+                  .width('100%')
+                  .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+                  .backgroundColor(this.themeColors.cardBackground)
+                  .borderRadius(12)
+                  .border({ width: 1, color: this.themeColors.cardBorder })
+                  .shadow({
+                    radius: 4,
+                    color: this.themeColors.cardShadow,
+                    offsetX: 1,
+                    offsetY: 1
+                  })
+                  .margin({ left: 20, right: 20, bottom: 10 })
                 }
-                .width('100%')
-                .padding({ left: 20, right: 20, top: 12, bottom: 12 })
-                .backgroundColor(this.themeColors.cardBackground)
-                .borderRadius(12)
-                .border({ width: 1, color: this.themeColors.cardBorder })
-                .shadow({
-                  radius: 4,
-                  color: this.themeColors.cardShadow,
-                  offsetX: 1,
-                  offsetY: 1
-                })
-                .margin({ left: 20, right: 20, bottom: 10 })
               })
-            }
-            .width('100%')
+              .key((record: MinesweeperRecord) => record.id)
+              .virtualScroll()
           }
+          .width('100%')
           .layoutWeight(1)
         } else {
           Column() {
